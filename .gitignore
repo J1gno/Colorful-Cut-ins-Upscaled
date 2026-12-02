@@ -1,0 +1,34 @@
+# Game assets, mod backups, working directories, and packaged releases
+morbius/
+morbius_original_backup/
+upscaled_work/
+release_gamebanana/
+tools/
+
+# Compiled binaries, symbols, and archives
+*.dll
+*.pdb
+*.exe
+*.usm
+*.uasset
+*.uexp
+*.ubulk
+*.pak
+*.ucas
+*.utoc
+*.zip
+*.7z
+*.deps.json
+Sewer56.Update.Metadata.json
+*.ReleaseMetadata.json
+
+# Mod preview PNGs in workspace root (bundled in GameBanana releases)
+colorful cutins reload.png
+Preview.png
+
+# Python cache & environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
