@@ -2,7 +2,7 @@
   "ModId": "p3rpc.ui.colorfulcutins",
   "ModName": "Colorful Cut-ins (Upscaled)",
   "ModAuthor": "chazg, J1gno",
-  "ModVersion": "1.0.0",
+  "ModVersion": "1.1.0",
   "ModDescription": "Makes the cut-ins more colorful and higher quality (recommended for 1080p).",
   "ModDll": "p3rpc.ui.colorfulcutins.dll",
   "ModIcon": "colorful cutins reload.png",

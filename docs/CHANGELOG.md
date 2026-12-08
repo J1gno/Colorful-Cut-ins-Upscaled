@@ -1,11 +1,13 @@
-# Colorful Cut-ins (Upscaled) — v1.0.0
+# Colorful Cut-ins (Upscaled) — v1.1.0
 
-**Credits:** Original mod by **chazg** · Upscaling, VP9 remastering, Makoto/Fuuka/Chidori/Joker additions & 4K ManaMovie support by **J1gno**
+**Credits:** Original mod by **chazg** · Upscaling, VP9 remastering, Makoto/Fuuka/Chidori/Joker additions, True 4K ManaMovie support & FEMC compatibility by **J1gno**
 
-## What's New in v1.0.0
-- **100% Battle Cut-in Coverage (18/18 characters · 45 `.usm` videos):** Upscaled all 41 original Colorful Cut-ins (including Episode Aigis / The Answer) **plus** vanilla cut-ins for **Makoto Yuki (`PC0001`)**, **Fuuka (`PC0006`)**, **Chidori (`PC0213`)**, and **Joker (`PC0251`)**.
-- **Removed MPEG-1 & low-bitrate artifacts:** Replaced 38 legacy MPEG-1 streams and low-bitrate VP9 cut-ins with Real-ESRGAN (`realesr-animevideov3`) restored, high-bitrate VP9 streams.
-- **Two centered release options:**
-  - **Colorful Cut-ins (Upscaled)** *(Recommended for 1080p)* — 2× supersampled from `4096×2048` back to native `2048×1024` (`1024×512` for Fuuka) in high-bitrate VP9 (`CRF 14`).
-  - **Colorful Cut-ins (Upscaled - 4K)** *(Recommended for 1440p / 4K)* — Full native `4096×2048` VP9 with patched UE 4.27 `ManaMovie` `.uasset`s for proper in-game centering.
-- **Full Reloaded-II 1-Click Install & Auto-Update support** via GameBanana.
+## What's New in v1.1.0 — Femc Reloaded Project Compatibility
+- **Automatic Femc Reloaded Project (`p3rpc.femc`) Compatibility:** Automatically detects when **Femc Reloaded Project** is enabled (regardless of Reloaded-II mod load order) and skips mounting Makoto's cut-in (`PC0001`, including 4K `ManaMovie` assets) so Kotone's custom cut-ins display cleanly and stay centered.
+- **Automatic Theodore Compatibility:** When `p3rpc.femc` is active with the **Theodore** option enabled, automatically skips Elizabeth's cut-in (`PC0202`) so Theodore's cut-in is preserved; if Theodore is disabled in FEMC, Elizabeth's upscaled cut-in still loads normally.
+- **New Config Toggles in Reloaded-II:** Added individual toggles under **Configure Mod** for **Makoto**, **Fuuka**, **Chidori**, **Joker (Episode Aigis)**, and **Auto FEMC Reloaded Compatibility** (all enabled by default; existing color preferences are preserved).
+- **No Unconditional Overrides:** Moved Makoto, Fuuka, Chidori, and Joker from `UnrealEssentials/` into plugin-managed `morbius/` folders so every single character can be toggled cleanly.
+
+## v1.0.0
+- 100% battle cut-in coverage (18/18 characters · 45 `.usm` videos across Base Game + Episode Aigis DLC).
+- Real-ESRGAN (`realesr-animevideov3`) restoration and high-bitrate VP9 remastering in both **1080p Supersampled** and **True 4K (`4096×2048`)** builds.

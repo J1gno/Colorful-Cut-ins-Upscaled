@@ -13,11 +13,16 @@ Source scripts, Reloaded-II mod configs, and packaging pipeline for **Colorful C
 This repository contains the reproducible Python tooling used to remaster **all 45 battle cut-in `.usm` videos (18/18 characters — 100% of Base Game + Episode Aigis DLC)**:
 
 - **41 Colorful Cut-ins** from the original mod (replacing 38 legacy MPEG-1 streams and 3 low-bitrate VP9 streams)
-- **4 additional vanilla cut-ins** loaded via `UnrealEssentials/P3R/Content/...`:
-  - **Makoto Yuki (`PC0001`)**
+- **4 additional vanilla cut-ins** managed via plugin toggles (`morbius/{Makoto,Fuuka,Chidori,Joker}`):
+  - **Makoto Yuki (`PC0001`)** *(automatically skipped when Femc Reloaded Project `p3rpc.femc` is active)*
   - **Fuuka (`PC0006`)**
   - **Chidori (`PC0213`)**
   - **Joker (`PC0251`, Episode Aigis)**
+
+### Femc Reloaded Project Compatibility (`v1.1.0`)
+- Automatically detects [Femc Reloaded Project](https://gamebanana.com/mods/625953) (`p3rpc.femc`) via `IModLoader` regardless of Reloaded-II mod load order.
+- Automatically skips mounting `morbius/Makoto` (including 4K `PC0001` `ManaMovie` assets) so Kotone's custom cut-ins stay intact and properly centered in both 1080p and True 4K builds.
+- Reads `p3rpc.femc`'s `Config.json` (`TheodorefromAlvinandTheChipmunks`) and automatically skips `morbius/Elizabeth` when Theodore is enabled in FEMC.
 
 ### Release Variants
 1. **Colorful Cut-ins (Upscaled)** *(Recommended for 1080p)* — Real-ESRGAN 2×/4× upscaled to `4096×2048`, then Lanczos supersampled + lightly sharpened back to native P3R bounds (`2048×1024`, `1024×512` for Fuuka) in high-bitrate VP9 (`CRF 14`).
@@ -29,6 +34,7 @@ This repository contains the reproducible Python tooling used to remaster **all 
 
 | File | Purpose |
 | :--- | :--- |
+| `src/p3rpc.ui.colorfulcutins/` | Reloaded-II C# plugin with per-character toggles and automatic `p3rpc.femc` / Theodore compatibility |
 | `upscale_images.py` | Minimal Real-ESRGAN (`realesrgan-x4plus-anime`) static image upscaler preserving folder paths and alpha channels |
 | `process_morbius_assets.py` | GPU+CPU pipelined `.usm` demux → Real-ESRGAN (`realesr-animevideov3`) 2× → VP9 `.ivf` → WannaCRI `.usm` + safe `.uasset` staging |
 | `supersample_usm_2048.py` | Multi-threaded Lanczos 2× supersampling + luma micro-sharpening to native `2048×1024` high-bitrate VP9 (`CRF 14`) |
