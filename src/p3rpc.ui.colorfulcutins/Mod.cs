@@ -9,7 +9,7 @@ using UnrealEssentials.Interfaces;
 
 namespace p3rpc.ui.colorfulcutins;
 
-public class Mod : IModV2
+public class Mod : IMod
 {
     private const string FemcModId = "p3rpc.femc";
 
@@ -20,76 +20,83 @@ public class Mod : IModV2
 
     public void StartEx(IModLoaderV1 loader, IModConfigV1 modConfig)
     {
-        _modLoader = (IModLoader)loader;
-        _modConfig = (IModConfig)modConfig;
-        _logger = (ILogger)_modLoader.GetLogger();
-
-        var configurator = new Configurator(_modLoader.GetModConfigDirectory(_modConfig.ModId));
-        _configuration = configurator.GetConfiguration<Config>(0);
-
-        var unrealController = _modLoader.GetController<IUnrealEssentials>();
-        if (unrealController == null || !unrealController.TryGetTarget(out var unrealEssentials))
+        try
         {
-            _logger.WriteLine("[Colorful Cut-ins] Unable to get controller for Unreal Essentials; cut-ins will not load.");
-            return;
-        }
+            _modLoader = (IModLoader)loader;
+            _modConfig = (IModConfig)modConfig;
+            _logger = _modLoader.GetLogger() as ILogger;
 
-        var modDir = _modLoader.GetDirectoryForModId(_modConfig.ModId);
-        var morbiusDir = Path.Combine(modDir, "morbius");
+            var configurator = new Configurator(_modLoader.GetModConfigDirectory(_modConfig.ModId));
+            _configuration = configurator.GetConfiguration<Config>(0);
 
-        bool femcActive = IsModActive(FemcModId);
-        bool skipMakoto = _configuration.AutoFemcCompatibility && femcActive;
-        bool skipElizabeth = _configuration.AutoFemcCompatibility && femcActive && IsFemcTheodoreEnabled();
-
-        if (femcActive)
-        {
-            if (_configuration.AutoFemcCompatibility)
+            var unrealController = _modLoader.GetController<IUnrealEssentials>();
+            if (unrealController == null || !unrealController.TryGetTarget(out var unrealEssentials))
             {
-                _logger.WriteLine("[Colorful Cut-ins] Femc Reloaded Project (p3rpc.femc) detected — skipping Makoto cut-in to preserve Kotone's cut-in.");
-                if (skipElizabeth)
-                    _logger.WriteLine("[Colorful Cut-ins] FEMC Theodore option detected — skipping Elizabeth cut-in to preserve Theodore's cut-in.");
+                _logger?.WriteLine("[Colorful Cut-ins] Unable to get controller for Unreal Essentials; cut-ins will not load.");
+                return;
             }
-            else
+
+            var modDir = _modLoader.GetDirectoryForModId(_modConfig.ModId);
+            var morbiusDir = Path.Combine(modDir, "morbius");
+
+            bool femcActive = IsModActive(FemcModId);
+            bool skipMakoto = _configuration.AutoFemcCompatibility && femcActive;
+            bool skipElizabeth = _configuration.AutoFemcCompatibility && femcActive && IsFemcTheodoreEnabled();
+
+            if (femcActive)
             {
-                _logger.WriteLine("[Colorful Cut-ins] Femc Reloaded Project detected, but AutoFemcCompatibility is disabled in config.");
+                if (_configuration.AutoFemcCompatibility)
+                {
+                    _logger?.WriteLine("[Colorful Cut-ins] Femc Reloaded Project (p3rpc.femc) detected — skipping Makoto cut-in to preserve Kotone's cut-in.");
+                    if (skipElizabeth)
+                        _logger?.WriteLine("[Colorful Cut-ins] FEMC Theodore option detected — skipping Elizabeth cut-in to preserve Theodore's cut-in.");
+                }
+                else
+                {
+                    _logger?.WriteLine("[Colorful Cut-ins] Femc Reloaded Project detected, but AutoFemcCompatibility is disabled in config.");
+                }
             }
-        }
 
-        void Mount(string folderName)
+            void Mount(string folderName)
+            {
+                var fullPath = Path.Combine(morbiusDir, folderName);
+                if (Directory.Exists(fullPath))
+                    unrealEssentials.AddFromFolder(fullPath);
+            }
+
+            // Upscaled vanilla cast cut-ins
+            if (_configuration.EnableMakoto && !skipMakoto) Mount("Makoto");
+            if (_configuration.EnableFuuka) Mount("Fuuka");
+            if (_configuration.EnableChidori) Mount("Chidori");
+            if (_configuration.EnableJoker) Mount("Joker");
+
+            // Original Colorful Cut-ins cast & color variants
+            if (_configuration.WhichColorYukari == Config.ColorYukari.Pink) Mount("Yukari");
+            if (_configuration.WhichColorJunpei == Config.ColorJunpei.DarkBlue) Mount("Junpei");
+
+            if (_configuration.WhichColorAkihiko == Config.ColorAkihiko.Grey) Mount("Grey Akihiko");
+            else if (_configuration.WhichColorAkihiko == Config.ColorAkihiko.Green) Mount("Green Akihiko");
+
+            if (_configuration.WhichColorMitsuru == Config.ColorMitsuru.Magenta) Mount("Mitsuru");
+            if (_configuration.WhichColorAigis == Config.ColorAigis.Yellow) Mount("Aigis");
+
+            if (_configuration.WhichColorKoromaru == Config.ColorKoromaru.Grey) Mount("Grey Koromaru");
+            else if (_configuration.WhichColorKoromaru == Config.ColorKoromaru.Red) Mount("Red Koromaru");
+
+            if (_configuration.WhichColorKen == Config.ColorKen.Orange) Mount("Ken");
+            if (_configuration.WhichColorShinjiro == Config.ColorShinjiro.Red) Mount("Shinjiro");
+            if (_configuration.WhichColorTakaya == Config.ColorTakaya.Purple) Mount("Takaya");
+            if (_configuration.WhichColorJin == Config.ColorJin.Green) Mount("Jin");
+            if (_configuration.WhichColorAigisAnswer == Config.ColorAigisAnswer.Yellow) Mount("Aigis Answer");
+            if (_configuration.WhichColorMetis == Config.ColorMetis.Lavender) Mount("Metis");
+
+            if (_configuration.WhichColorElizabeth == Config.ColorElizabeth.VelvetBlue && !skipElizabeth)
+                Mount("Elizabeth");
+        }
+        catch (Exception ex)
         {
-            var fullPath = Path.Combine(morbiusDir, folderName);
-            if (Directory.Exists(fullPath))
-                unrealEssentials.AddFromFolder(fullPath);
+            _logger?.WriteLine($"[Colorful Cut-ins] Startup error: {ex}");
         }
-
-        // Upscaled vanilla cast cut-ins
-        if (_configuration.EnableMakoto && !skipMakoto) Mount("Makoto");
-        if (_configuration.EnableFuuka) Mount("Fuuka");
-        if (_configuration.EnableChidori) Mount("Chidori");
-        if (_configuration.EnableJoker) Mount("Joker");
-
-        // Original Colorful Cut-ins cast & color variants
-        if (_configuration.WhichColorYukari == Config.ColorYukari.Pink) Mount("Yukari");
-        if (_configuration.WhichColorJunpei == Config.ColorJunpei.DarkBlue) Mount("Junpei");
-
-        if (_configuration.WhichColorAkihiko == Config.ColorAkihiko.Grey) Mount("Grey Akihiko");
-        else if (_configuration.WhichColorAkihiko == Config.ColorAkihiko.Green) Mount("Green Akihiko");
-
-        if (_configuration.WhichColorMitsuru == Config.ColorMitsuru.Magenta) Mount("Mitsuru");
-        if (_configuration.WhichColorAigis == Config.ColorAigis.Yellow) Mount("Aigis");
-
-        if (_configuration.WhichColorKoromaru == Config.ColorKoromaru.Grey) Mount("Grey Koromaru");
-        else if (_configuration.WhichColorKoromaru == Config.ColorKoromaru.Red) Mount("Red Koromaru");
-
-        if (_configuration.WhichColorKen == Config.ColorKen.Orange) Mount("Ken");
-        if (_configuration.WhichColorShinjiro == Config.ColorShinjiro.Red) Mount("Shinjiro");
-        if (_configuration.WhichColorTakaya == Config.ColorTakaya.Purple) Mount("Takaya");
-        if (_configuration.WhichColorJin == Config.ColorJin.Green) Mount("Jin");
-        if (_configuration.WhichColorAigisAnswer == Config.ColorAigisAnswer.Yellow) Mount("Aigis Answer");
-        if (_configuration.WhichColorMetis == Config.ColorMetis.Lavender) Mount("Metis");
-
-        if (_configuration.WhichColorElizabeth == Config.ColorElizabeth.VelvetBlue && !skipElizabeth)
-            Mount("Elizabeth");
     }
 
     private bool IsModActive(string modId)

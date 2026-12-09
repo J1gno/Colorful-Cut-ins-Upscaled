@@ -1,13 +1,17 @@
-# Colorful Cut-ins (Upscaled) — v1.1.0
+# Colorful Cut-ins (Upscaled) — v1.1.1
 
-**Credits:** Original mod by **chazg** · Upscaling, VP9 remastering, Makoto/Fuuka/Chidori/Joker additions, True 4K ManaMovie support & FEMC compatibility by **J1gno**
+**Credits:** Original mod by **chazg** · Upscaling, VP9 remastering, full cast additions, True 4K ManaMovie support & compatibility updates by **J1gno**
 
-## What's New in v1.1.0 — Femc Reloaded Project Compatibility
-- **Automatic Femc Reloaded Project (`p3rpc.femc`) Compatibility:** Automatically detects when **Femc Reloaded Project** is enabled (regardless of Reloaded-II mod load order) and skips mounting Makoto's cut-in (`PC0001`, including 4K `ManaMovie` assets) so Kotone's custom cut-ins display cleanly and stay centered.
-- **Automatic Theodore Compatibility:** When `p3rpc.femc` is active with the **Theodore** option enabled, automatically skips Elizabeth's cut-in (`PC0202`) so Theodore's cut-in is preserved; if Theodore is disabled in FEMC, Elizabeth's upscaled cut-in still loads normally.
-- **New Config Toggles in Reloaded-II:** Added individual toggles under **Configure Mod** for **Makoto**, **Fuuka**, **Chidori**, **Joker (Episode Aigis)**, and **Auto FEMC Reloaded Compatibility** (all enabled by default; existing color preferences are preserved).
-- **No Unconditional Overrides:** Moved Makoto, Fuuka, Chidori, and Joker from `UnrealEssentials/` into plugin-managed `morbius/` folders so every single character can be toggled cleanly.
+## What's New in v1.1.1 — Stability & Compatibility Hotfix
+- **Fixed Startup Crash ("Unknown Hard Error") & Mod Runtime Compatibility:**
+  - Upgraded plugin target to **`.NET 8.0`** (matching modern Reloaded-II and companion mods like **Colorful Armbands** `p3rpc.colorfularmbands`) and switched to the official `UnrealEssentials.Interfaces 1.0.0` NuGet package metadata so shared controller loading never mismatches across mods.
+  - Hardened startup in `Mod.cs` and `Configurable.cs`: implemented `IMod` directly, added top-level `try/catch` guards, stopped unconditionally rewriting `Config.json` on every game launch, and guarded `FileSystemWatcher` against file locks/OneDrive/antivirus interference during Denuvo startup.
+  - Cleared unused `ModR2RManagedDll32`/`ModR2RManagedDll64` entries in `ModConfig.json`.
+- **Verified Compatible with Colorful Armbands (`p3rpc.colorfularmbands`) & Femc Reloaded Project (`p3rpc.femc`):** Zero asset overlaps with Colorful Armbands; automatic Makoto/Theodore skipping with FEMC Reloaded Project.
+
+## v1.1.0
+- Automatic **Femc Reloaded Project (`p3rpc.femc`)** and Theodore compatibility (load-order independent).
+- Moved Makoto, Fuuka, Chidori, and Joker from `UnrealEssentials/` into toggleable `morbius/` folders under **Configure Mod**.
 
 ## v1.0.0
-- 100% battle cut-in coverage (18/18 characters · 45 `.usm` videos across Base Game + Episode Aigis DLC).
-- Real-ESRGAN (`realesr-animevideov3`) restoration and high-bitrate VP9 remastering in both **1080p Supersampled** and **True 4K (`4096×2048`)** builds.
+- 100% battle cut-in coverage (18/18 characters · 45 `.usm` videos across Base Game + Episode Aigis DLC) in both **1080p Supersampled** and **True 4K (`4096×2048`)** builds.

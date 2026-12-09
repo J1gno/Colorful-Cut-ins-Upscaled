@@ -56,49 +56,64 @@ public class Configurable<TParentType> : IUpdatableConfigurable where TParentTyp
         config.FilePath = filePath;
         config.ConfigName = configName;
         config.Save = config.OnSave;
-        config.OnSave();
+        if (!File.Exists(filePath))
+            config.OnSave();
         config.MakeConfigWatcher();
         return config;
     }
 
     private void MakeConfigWatcher()
     {
-        if (string.IsNullOrEmpty(FilePath)) return;
-        var dir = Path.GetDirectoryName(FilePath);
-        var file = Path.GetFileName(FilePath);
-        if (string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(file)) return;
+        try
+        {
+            if (string.IsNullOrEmpty(FilePath)) return;
+            var dir = Path.GetDirectoryName(FilePath);
+            var file = Path.GetFileName(FilePath);
+            if (string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(file)) return;
 
-        Directory.CreateDirectory(dir);
-        _watcher = new FileSystemWatcher(dir, file)
-        {
-            EnableRaisingEvents = true,
-            NotifyFilter = NotifyFilters.LastWrite,
-        };
-        _watcher.Changed += (_, _) =>
-        {
-            try
+            Directory.CreateDirectory(dir);
+            _watcher = new FileSystemWatcher(dir, file)
             {
-                var updated = JsonSerializer.Deserialize<TParentType>(File.ReadAllText(FilePath), SerializerOptions);
-                if (updated != null)
+                EnableRaisingEvents = true,
+                NotifyFilter = NotifyFilters.LastWrite,
+            };
+            _watcher.Changed += (_, _) =>
+            {
+                try
                 {
-                    updated.FilePath = FilePath;
-                    updated.ConfigName = ConfigName;
-                    updated.Save = OnSave;
-                    ConfigurationUpdated?.Invoke(updated);
+                    var updated = JsonSerializer.Deserialize<TParentType>(File.ReadAllText(FilePath), SerializerOptions);
+                    if (updated != null)
+                    {
+                        updated.FilePath = FilePath;
+                        updated.ConfigName = ConfigName;
+                        updated.Save = OnSave;
+                        ConfigurationUpdated?.Invoke(updated);
+                    }
                 }
-            }
-            catch
-            {
-                // Ignore transient file lock while editor writes Config.json
-            }
-        };
+                catch
+                {
+                    // Ignore transient file lock while editor writes Config.json
+                }
+            };
+        }
+        catch
+        {
+            // Never crash host process if FileSystemWatcher cannot bind
+        }
     }
 
     private void OnSave()
     {
-        if (string.IsNullOrEmpty(FilePath)) return;
-        var dir = Path.GetDirectoryName(FilePath);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize((TParentType)this, SerializerOptions));
+        try
+        {
+            if (string.IsNullOrEmpty(FilePath)) return;
+            var dir = Path.GetDirectoryName(FilePath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize((TParentType)this, SerializerOptions));
+        }
+        catch
+        {
+            // Ignore transient file lock on Config.json
+        }
     }
 }
